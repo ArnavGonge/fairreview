@@ -1,0 +1,24 @@
+# OS generated files
+.DS_Store
+Thumbs.db
+
+# IDE/Editor files
+.idea/
+.vscode/
+*.swp
+*.iml
+.project
+.classpath
+.settings/
+
+# Maven / Java backend
+back-end/target/
+*.class
+*.jar
+*.war
+
+# Node / Angular frontend
+front-end/node_modules/
+front-end/dist/
+front-end/.angular/
+front-end/coverage/

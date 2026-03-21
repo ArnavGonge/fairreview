@@ -1,0 +1,68 @@
+AWSTemplateFormatVersion: '2010-09-09'
+# what is a transformer
+Transform: AWS::Serverless-2016-10-31
+Description: TestInfra for FairReview
+
+Resources:
+# db deff
+  ReviewsTable:
+    Type: AWS::Serverless::SimpleTable
+    Properties:
+      TableName: FairReview_Reviews_v2
+      PrimaryKey:
+        Name: reviewId
+        Type: String
+      ProvisionedThroughput:
+        ReadCapacityUnits: 1
+        WriteCapacityUnits: 1
+# backend deff
+  BackendFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: FairReview-Backend-v2
+      CodeUri: back-end/target/
+      Handler: com.fairreview.App::handleRequest
+      Runtime: java17
+      MemorySize: 512
+      Timeout: 15
+
+      Policies:
+        - DynamoDBCrudPolicy:
+            TableName: !Ref ReviewsTable
+      FunctionUrlConfig:
+        AuthType: NONE
+        Cors:
+          AllowOrigins: 
+            - "*"
+          AllowMethods:
+            - "*"
+          AllowHeaders:
+            - "*"
+  
+  
+  FrontendWebsiteBucket:
+    Type: AWS::S3::Bucket
+    Properties: 
+      BucketName: fairreview-angular-frontend-bucket-nixon
+      WebsiteConfiguration:
+        IndexDocument: index.html
+        ErrorDocument: index.html
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: false
+        BlockPublicPolicy: false
+        IgnorePublicAcls: false
+        RestrictPublicBuckets: false 
+  FrontendBucketPolicy:
+    Type: AWS::S3::BucketPolicy
+    Properties:
+      Bucket: !Ref FrontendWebsiteBucket
+      PolicyDocument:
+        Statement:
+          - Action: s3:GetObject
+            Effect: Allow
+            Resource: !Sub ${FrontendWebsiteBucket.Arn}/*
+            Principal: "*"
+Outputs:
+  BackendApiUrl:
+    Description : "Aurogen lamdaURL"
+    Value: !GetAtt BackendFunctionUrl.FunctionUrl

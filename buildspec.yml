@@ -1,0 +1,74 @@
+version: 0.2
+phases:
+  install:
+    runtime-versions:
+      java: corretto17
+      nodejs: 18
+    commands:
+      - echo "angular Installation"
+      - npm install -g @angular/cli
+
+  pre_build:
+    commands:
+      - echo "Test Stage"
+      - cd back-end
+      - mvn test 
+      - cd ..
+
+      - cd front-end
+      - npm install 
+      - npm install puppeteer karma-chrome-launcher --save-dev
+      - export CHROME_BIN=$(node -e "console.log(require('puppeteer').executablePath())")
+      - ng test --watch=false --browsers=ChromeHeadlessCI 
+      - cd .. 
+  
+  build:
+    commands:
+      - echo "Compiling stage"
+      - cd back-end
+      - mvn clean package
+      - cd .. 
+
+      # infra automation IAC PART
+      - echo "Deployinh Infra and code via sam"
+      - sam deploy --template-file template.yaml --stack-name fairreview-backend-stack --resolve-s3 --capabilities CAPABILITY_IAM --no-confirm-changeset --no-fail-on-empty-changeset
+      - echo "back end deployed successfully"
+
+      - echo "get url from backend for angular"
+      - export API_URL=$(aws cloudformation describe-stacks --stack-name fairreview-backend-stack --query "Stacks[0].Outputs[?OutputKey=='BackendApiUrl'].OutputValue" --output text) 
+      - echo "Found API_URL -$API_URL"
+      - mkdir -p front-end/src/environments
+      - |
+        echo "export const environment = { production: true , apiUrl: '${API_URL}' };" > front-end/src/environments/environment.prod.ts
+      - cd front-end
+      - ng build --configuration production
+      - cd ..
+
+  post_build:
+    commands:
+     
+
+      - echo "uploading angular frontend to the new S3 bucket"
+      - aws s3 sync front-end/dist/front-end/browser/ s3://fairreview-angular-frontend-bucket-nixon --delete
+      - echo "Deployment 100% Complete!"
+
+
+      # - echo "Deploying the backend..."
+      # - cd back-end/target
+      # - export FAT_JAR=$(ls *.jar | grep -v "original" | head -n 1)
+      # #dev note: this command pushes backend code to lambda, this is in relation to the shade plugin that is present in pom file
+      # - aws lambda update-function-code --function-name FairReview-Backend --zip-file fileb://$FAT_JAR
+      # - cd ../..
+
+artifacts:
+  secondary-artifacts:
+    FrontendArtifact:
+      base-directory: 'front-end/dist/front-end/browser'
+      files: 
+        - '**/*'
+    BackendArtifact:
+      base-directory: 'back-end/target'
+      files: 
+        - '*.jar'
+
+

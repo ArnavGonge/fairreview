@@ -1,0 +1,24 @@
+<h1>FairReview</h1>
+<h2>WELCOME TO FAIRREVIEW</h2>
+<h2>Message var from AWS: {{ message }}</h2>
+
+<div style="padding: 20px; font-family: sans-serif;">
+  <h2>FAIReview App</h2>
+  
+  <p><strong> Status var:</strong> {{ status }}</p>
+
+  <hr>
+
+  <h3>Submit a New Review</h3>
+  <input 
+    type="text" 
+    [(ngModel)]="newReviewText" 
+    placeholder="Type your review here..." 
+    style="padding: 10px; width: 300px;">
+    
+  <button 
+    (click)="sendReviewToDatabase()" 
+    style="padding: 10px 20px; margin-left: 10px; cursor: pointer;">
+    Save to DynamoDB
+  </button>
+</div>
