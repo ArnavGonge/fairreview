@@ -1,5 +1,9 @@
 package com.fairreview;
 
+import java.net.URI;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.Objects;
 import java.util.UUID;
 import java.util.function.BiFunction;
 
@@ -11,12 +15,9 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 
 import software.amazon.awssdk.regions.Region;
 import software.amazon.awssdk.services.dynamodb.DynamoDbClient;
+import software.amazon.awssdk.services.dynamodb.DynamoDbClientBuilder;
 import software.amazon.awssdk.services.dynamodb.model.AttributeValue;
 import software.amazon.awssdk.services.dynamodb.model.PutItemRequest;
-
-import java.util.HashMap;
-import java.util.Map;
-import java.util.Objects;
 
 //<Map<String, Object>, APIGatewayProxyResponseEvent> how to read this ? Map<String, Object>is da input and APIGatewayProxyResponseEvent is the response 
 public class App implements RequestHandler<Map<String, Object>, APIGatewayProxyResponseEvent> {
@@ -29,10 +30,19 @@ public class App implements RequestHandler<Map<String, Object>, APIGatewayProxyR
 
     // for aws
     public App() {
-        this(DynamoDbClient.builder()
-                .region(Region.US_EAST_1)
-                .build());
+        this(createDynamoDbClient());
+    }
 
+    private static DynamoDbClient createDynamoDbClient() {
+        DynamoDbClientBuilder builder = DynamoDbClient.builder()
+                .region(Region.US_EAST_1);
+        
+        String endpoint = System.getenv("AWS_ENDPOINT_URL");
+        if (endpoint != null && !endpoint.isEmpty()) {
+            builder.endpointOverride(URI.create(endpoint));
+        }
+        
+        return builder.build();
     }
 
     private void initializeRoutes() {
