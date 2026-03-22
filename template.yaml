@@ -20,7 +20,8 @@ Resources:
     Type: AWS::Serverless::Function
     Properties:
       FunctionName: FairReview-Backend-v2
-      CodeUri: back-end/target/
+      # CodeUri: back-end/target/
+      CodeUri: back-end/
       Handler: com.fairreview.App::handleRequest
       Runtime: java17
       MemorySize: 512
