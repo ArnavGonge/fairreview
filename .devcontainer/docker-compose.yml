@@ -1,0 +1,31 @@
+version: '3.8'
+
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    volumes:
+      - ..:/workspaces/FAIReview-backend:cached
+      - /var/run/docker.sock:/var/run/docker.sock # Fix for docker ps
+    network_mode: service:localstack 
+
+  localstack:
+    image: localstack/localstack:latest
+    ports:
+      - "127.0.0.1:4566:4566"
+      - "127.0.0.1:4510-4559:4510-4559"
+    environment:
+      - DEBUG=0
+      - DOCKER_HOST=unix:///var/run/docker.sock
+      - EXTRA_CORS_ALLOWED_ORIGINS=*
+      - LAMBDA_DOCKER_NETWORK=faireview-network # Tells LocalStack to put Lambdas in this network
+    volumes:
+      - "${LOCALSTACK_VOLUME_DIR:-./volume}:/var/lib/localstack"
+      - "/var/run/docker.sock:/var/run/docker.sock"
+    networks:
+      - faireview-network
+
+networks:
+  faireview-network:
+    name: faireview-network

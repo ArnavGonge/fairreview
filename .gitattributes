@@ -1,0 +1,5 @@
+# Force LF line endings for the devcontainer scripts/config
+.devcontainer/*.sh text eol=lf
+.devcontainer/Dockerfile text eol=lf
+.devcontainer/devcontainer.json text eol=lf
+.devcontainer/docker-compose.yml text eol=lf

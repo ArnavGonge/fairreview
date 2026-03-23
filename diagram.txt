@@ -1,0 +1,20 @@
+graph TD
+    A[Clone Repo] --> B[Spin up LocalStack]
+    B --> C[Make Code Changes]
+    
+    subgraph Local_Verification [Local Verification]
+        C --> D1[Run Backend Tests]
+        C --> D2[Run Frontend Tests]
+        D1 & D2 --> E[Build Artifacts]
+        E --> F[Deploy to LocalStack]
+        F --> G{Everything Works?}
+    end
+
+    G -- No --> C
+    G -- Yes --> H[Push to Git]
+
+    subgraph CI_CD_Pipeline [CI/CD Pipeline]
+        H --> I[CodeBuild: Test & Build]
+        I --> J[SAM Deploy: AWS]
+        J --> K[S3 Sync: Frontend]
+    end
